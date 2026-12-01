@@ -7,15 +7,19 @@ import {
   ScrollRestoration,
 } from "react-router";
 
-import { usePostHog } from "@posthog/react";
 import { InstallPrompt } from "~/components/pwa/InstallPrompt";
+import { cdnCacheMiddleware } from "~/lib/cdn-cache";
+import { posthog } from "~/lib/posthog.client";
 import { posthogMiddleware } from "~/lib/posthog-middleware";
 import { RegisterPWA } from "~/components/pwa/RegisterPWA";
 import { Toaster } from "~/components/ui/sonner";
 import type { Route } from "./+types/root";
 import "./app.css";
 
-export const middleware: Route.MiddlewareFunction[] = [posthogMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  cdnCacheMiddleware,
+  posthogMiddleware,
+];
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -69,7 +73,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
 
-  const posthog = usePostHog();
   posthog?.captureException(error);
 
   if (isRouteErrorResponse(error)) {
