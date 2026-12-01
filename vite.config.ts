@@ -1,5 +1,6 @@
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { redact } from "@tanstack/redact/vite";
 // import basicSsl from "@vitejs/plugin-basic-ssl";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -34,6 +35,7 @@ export default defineConfig({
     // basicSsl(),
     tailwindcss(),
     reactRouter(),
+    redact({ environments: ["client"] }),
     VitePWA({
       registerType: "autoUpdate",
       // React Router framework mode has no index.html to inject into,
