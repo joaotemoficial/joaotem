@@ -9,6 +9,8 @@ import {
 import { buttonVariants } from "~/components/ui/button";
 import { Pagination } from "~/components/ui/pagination";
 import { getSessionAndProfile } from "~/lib/auth.server";
+import { SITE_AREA, SITE_NAME, buildMeta, searchRobots } from "~/lib/seo";
+import { canonicalFor } from "~/lib/seo.server";
 import { PROMOTION_IMAGE_BUCKET, getPublicUrl } from "~/lib/storage.server";
 import * as promotionsRepo from "~/repositories/promotions";
 import { isError } from "~/types";
@@ -16,13 +18,13 @@ import type { Route } from "./+types/promotions-index";
 
 const PAGE_SIZE = 20;
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Promoções — JoaoTem" },
-  {
-    name: "description",
-    content: "Veja todas as promoções ativas hoje no João Tem.",
-  },
-];
+export const meta: Route.MetaFunction = ({ data, location }) =>
+  buildMeta({
+    title: `Promoções de hoje em ${SITE_AREA}${data && data.page > 1 ? ` - página ${data.page}` : ""} | ${SITE_NAME}`,
+    description: `Veja todas as promoções ativas hoje nos negócios de ${SITE_AREA} no João Tem.`,
+    canonical: data?.canonical,
+    robots: searchRobots(location.search),
+  });
 
 export async function loader({ request }: Route.LoaderArgs) {
   const ctx = await getSessionAndProfile(request);
@@ -95,6 +97,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return {
+    canonical: canonicalFor(request),
     user: ctx.user ? { id: ctx.user.id, email: ctx.user.email ?? null } : null,
     profile: ctx.profile,
     promotions: mapped,

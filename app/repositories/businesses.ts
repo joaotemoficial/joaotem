@@ -266,6 +266,20 @@ export async function getByHandle({
 	return success(data);
 }
 
+export async function listIndexable({ supabase }: { supabase: Supabase }) {
+	const { data, error: queryError } = await applyActiveSubscriptionFilter(
+		supabase
+			.from("businesses")
+			.select(
+				"handle, created_at, updated_at, plan_tier, plan_expires_at, category_id, neighborhood_id, category:business_categories!inner(id), city:cities!inner(id), neighborhood:neighborhoods!inner(id)",
+			)
+			.eq("status", "approved")
+			.is("deleted_at", null),
+	);
+	if (queryError) return error(queryError.message);
+	return success(data ?? []);
+}
+
 export async function getByIdForOwner({
 	supabase,
 	id,

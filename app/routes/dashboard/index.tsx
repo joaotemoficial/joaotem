@@ -32,7 +32,7 @@ import {
 import type { Route } from "./+types/index";
 import type { loader as layoutLoader } from "./layout";
 
-export const meta: Route.MetaFunction = () => [{ title: "Meu painel — JoaoTem" }];
+export const meta: Route.MetaFunction = () => [{ title: "Meu painel — João Tem" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const ctx = await requireUser(request);

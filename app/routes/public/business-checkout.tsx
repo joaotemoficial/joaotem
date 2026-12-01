@@ -33,7 +33,7 @@ import { isError } from "~/types";
 import type { Route } from "./+types/business-checkout";
 
 export const meta: Route.MetaFunction = ({ data }) => {
-  if (!data?.business) return [{ title: "Checkout — JoaoTem" }];
+  if (!data?.business) return [{ title: "Checkout — João Tem" }];
   return [{ title: `Finalizar pedido — ${data.business.name}` }];
 };
 

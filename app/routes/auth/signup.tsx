@@ -12,7 +12,7 @@ import { isError } from "~/types";
 import type { Route } from "./+types/signup";
 
 export const meta: Route.MetaFunction = () => [
-	{ title: "Cadastrar — JoaoTem" },
+	{ title: "Cadastrar — João Tem" },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {

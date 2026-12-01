@@ -44,16 +44,22 @@ export function SiteFooter({ className }: { className?: string }) {
           <Link to="/termos" className="transition-colors hover:text-gray-900">
             Termos de uso
           </Link>
-          <Link to="#" className="transition-colors hover:text-gray-900">
+          <Link
+            to="/termos#secao-10"
+            className="transition-colors hover:text-gray-900"
+          >
             Privacidade
           </Link>
-          <Link to="#" className="transition-colors hover:text-gray-900">
+          <Link
+            to="/sobre#contato"
+            className="transition-colors hover:text-gray-900"
+          >
             Contato
           </Link>
         </nav>
 
         <p className="text-xs text-gray-500">
-          © {new Date().getFullYear()} Joao Tem. Todos os direitos reservados.
+          © {new Date().getFullYear()} João Tem. Todos os direitos reservados.
         </p>
       </div>
     </footer>

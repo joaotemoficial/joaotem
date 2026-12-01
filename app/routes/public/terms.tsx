@@ -3,6 +3,8 @@ import { Mail, Phone } from "lucide-react";
 import { SiteFooter } from "~/components/nav/site-footer";
 import { SiteHeader } from "~/components/nav/site-header";
 import { getSessionAndProfile } from "~/lib/auth.server";
+import { SITE_NAME, buildMeta } from "~/lib/seo";
+import { canonicalFor } from "~/lib/seo.server";
 import type { Route } from "./+types/terms";
 
 const LAST_UPDATED = "23 de maio de 2026";
@@ -398,18 +400,18 @@ const SECTIONS: readonly Section[] = [
 	},
 ] as const;
 
-export const meta: Route.MetaFunction = () => [
-	{ title: "Termos de Uso — João Tem" },
-	{
-		name: "description",
-		content:
+export const meta: Route.MetaFunction = ({ data }) =>
+	buildMeta({
+		title: `Termos de Uso | ${SITE_NAME}`,
+		description:
 			"Termos de Uso do João Tem — guia comercial, vitrine digital e marketplace local de Orós/CE e região.",
-	},
-];
+		canonical: data?.canonical,
+	});
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const ctx = await getSessionAndProfile(request);
 	return {
+		canonical: canonicalFor(request),
 		user: ctx.user ? { id: ctx.user.id, email: ctx.user.email ?? null } : null,
 		profile: ctx.profile,
 	};

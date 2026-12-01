@@ -15,7 +15,7 @@ import { unwrap } from "~/types";
 import type { Route } from "./+types/business-new";
 
 export const meta: Route.MetaFunction = () => [
-	{ title: "Cadastrar Negócio — JoaoTem" },
+	{ title: "Cadastrar Negócio — João Tem" },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {

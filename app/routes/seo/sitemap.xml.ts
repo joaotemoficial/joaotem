@@ -1,12 +1,13 @@
-import { getSiteOrigin } from "~/lib/seo.server";
-import * as businessesRepo from "~/repositories/businesses";
-import * as categoriesRepo from "~/repositories/categories";
-import * as neighborhoodsRepo from "~/repositories/neighborhoods";
-import { isError } from "~/types";
+import { getSiteOrigin, listIndexablePages } from "~/lib/seo.server";
 import { createSupabaseServerClient } from "~/utils/supabase.server";
 import type { Route } from "./+types/sitemap.xml";
 
-type Entry = { loc: string; changefreq?: string; priority?: string };
+type Entry = {
+	loc: string;
+	lastmod?: string;
+	changefreq?: string;
+	priority?: string;
+};
 
 function xmlEscape(value: string): string {
 	return value
@@ -25,50 +26,43 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const origin = getSiteOrigin(request);
 	const { supabaseClient: supabase } = createSupabaseServerClient(request);
 
-	const [businesses, categories, neighborhoods] = await Promise.all([
-		businessesRepo.listPublic({ supabase, limit: 5000, planFilter: "any" }),
-		categoriesRepo.listActive({ supabase }),
-		neighborhoodsRepo.listAll({ supabase }),
-	]);
+	const { businesses, categories, neighborhoods } =
+		await listIndexablePages(supabase);
 
 	const entries: Entry[] = [
 		{ loc: `${origin}/`, changefreq: "daily", priority: "1.0" },
 		{ loc: `${origin}/negocios`, changefreq: "daily", priority: "0.9" },
 		{ loc: `${origin}/promocoes`, changefreq: "daily", priority: "0.8" },
 		{ loc: `${origin}/planos`, changefreq: "monthly", priority: "0.5" },
+		{ loc: `${origin}/sobre`, changefreq: "monthly", priority: "0.5" },
 		{ loc: `${origin}/termos`, changefreq: "yearly", priority: "0.3" },
 	];
 
-	if (!isError(categories)) {
-		for (const c of categories.success) {
-			entries.push({
-				loc: `${origin}/categoria/${c.slug}`,
-				changefreq: "weekly",
-				priority: "0.6",
-			});
-		}
+	for (const c of categories) {
+		entries.push({
+			loc: `${origin}/categoria/${c.slug}`,
+			lastmod: c.lastmod,
+			changefreq: "weekly",
+			priority: "0.6",
+		});
 	}
 
-	if (!isError(neighborhoods)) {
-		for (const n of neighborhoods.success) {
-			const city = Array.isArray(n.cities) ? n.cities[0] : n.cities;
-			if (!city?.slug) continue;
-			entries.push({
-				loc: `${origin}/bairro/${city.slug}/${n.slug}`,
-				changefreq: "weekly",
-				priority: "0.6",
-			});
-		}
+	for (const n of neighborhoods) {
+		entries.push({
+			loc: `${origin}/bairro/${n.city.slug}/${n.slug}`,
+			lastmod: n.lastmod,
+			changefreq: "weekly",
+			priority: "0.6",
+		});
 	}
 
-	if (!isError(businesses)) {
-		for (const b of businesses.success) {
-			entries.push({
-				loc: `${origin}/negocio/${b.handle}`,
-				changefreq: "weekly",
-				priority: "0.7",
-			});
-		}
+	for (const b of businesses) {
+		entries.push({
+			loc: `${origin}/negocio/${b.handle}`,
+			lastmod: b.lastmod,
+			changefreq: "weekly",
+			priority: "0.7",
+		});
 	}
 
 	const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -77,6 +71,8 @@ ${entries
 	.map(
 		(e) =>
 			`  <url><loc>${xmlEscape(e.loc)}</loc>${
+				e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""
+			}${
 				e.changefreq ? `<changefreq>${e.changefreq}</changefreq>` : ""
 			}${e.priority ? `<priority>${e.priority}</priority>` : ""}</url>`,
 	)

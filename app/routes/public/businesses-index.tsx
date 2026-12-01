@@ -6,6 +6,8 @@ import { SiteHeader } from "~/components/nav/site-header";
 import { Pagination } from "~/components/ui/pagination";
 import { buttonVariants } from "~/components/ui/button";
 import { getSessionAndProfile } from "~/lib/auth.server";
+import { SITE_AREA, SITE_NAME, buildMeta, searchRobots } from "~/lib/seo";
+import { canonicalFor } from "~/lib/seo.server";
 import { getPublicUrl } from "~/lib/storage.server";
 import * as businessesRepo from "~/repositories/businesses";
 import * as categoriesRepo from "~/repositories/categories";
@@ -16,13 +18,13 @@ import type { Route } from "./+types/businesses-index";
 
 const PAGE_SIZE = 20;
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Empresas — JoaoTem" },
-  {
-    name: "description",
-    content: "Veja todas as empresas cadastradas no João Tem.",
-  },
-];
+export const meta: Route.MetaFunction = ({ data, location }) =>
+  buildMeta({
+    title: `Negócios em ${SITE_AREA}${data && data.page > 1 ? ` - página ${data.page}` : ""} | ${SITE_NAME}`,
+    description: `Veja todas as empresas e serviços de ${SITE_AREA} cadastrados no João Tem e fale direto pelo WhatsApp.`,
+    canonical: data?.canonical,
+    robots: searchRobots(location.search),
+  });
 
 export async function loader({ request }: Route.LoaderArgs) {
   const ctx = await getSessionAndProfile(request);
@@ -74,6 +76,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     categories.success.find((c) => c.id === categoryId) ?? null;
 
   return {
+    canonical: canonicalFor(request),
     user: ctx.user ? { id: ctx.user.id, email: ctx.user.email ?? null } : null,
     profile: ctx.profile,
     businesses: items,
