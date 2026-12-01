@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import type { Database } from "~/database.types";
-import { error, success } from "~/types";
+import { error, isError, success } from "~/types";
 
 export type Supabase = SupabaseClient<Database>;
 export type BusinessImageBucket = "business-logos" | "business-covers";
@@ -57,13 +57,22 @@ export async function uploadBusinessImage({
 	businessId: string;
 	file: File;
 }) {
-	return uploadWebp(
+	const upload = await uploadWebp(
 		supabase,
 		bucket,
-		`${userId}/${businessId}`,
+		`${userId}/${businessId}-${crypto.randomUUID()}`,
 		file,
 		bucket === "business-logos" ? "logo" : "cover",
 	);
+	if (isError(upload)) return upload;
+	const { data: previous } = await supabase.storage
+		.from(bucket)
+		.list(userId, { search: businessId });
+	const stale = (previous ?? [])
+		.map((object) => `${userId}/${object.name}`)
+		.filter((path) => path !== upload.success.path);
+	if (stale.length > 0) await supabase.storage.from(bucket).remove(stale);
+	return upload;
 }
 
 export async function uploadProductImage({
