@@ -11,7 +11,7 @@ import { signInWithPassword } from "~/repositories/auth";
 import { isError } from "~/types";
 import type { Route } from "./+types/login";
 
-export const meta: Route.MetaFunction = () => [{ title: "Entrar — JoaoTem" }];
+export const meta: Route.MetaFunction = () => [{ title: "Entrar — João Tem" }];
 
 export async function action({ request, context }: Route.ActionArgs) {
 	const formData = await request.formData();
@@ -55,7 +55,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
 		<main className="mx-auto flex min-h-svh flex-col items-center justify-center bg-secondary px-6 py-12">
 			<div className="w-full max-w-[520px] rounded-[28px] border border-border bg-card p-9 shadow-[0_20px_50px_rgba(16,42,67,0.08)]">
 				<img
-					src="/joao-tem-logo.svg"
+					src="/joao-tem-logo.webp"
 					alt="João Tem"
 					className="mx-auto mb-5 h-11 w-auto object-contain"
 				/>

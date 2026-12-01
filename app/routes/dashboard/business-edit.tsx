@@ -17,7 +17,7 @@ import { isError, unwrap } from "~/types";
 import type { Route } from "./+types/business-edit";
 
 export const meta: Route.MetaFunction = () => [
-	{ title: "Editar Negócio — JoaoTem" },
+	{ title: "Editar Negócio — João Tem" },
 ];
 
 export async function loader({ params, request }: Route.LoaderArgs) {

@@ -42,7 +42,7 @@ export function SiteHeader({
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Link to="/" aria-label="João Tem" className="flex items-center">
           <img
-            src="/joao-tem-logo.svg"
+            src="/joao-tem-logo.webp"
             alt="João Tem"
             className="h-11 w-auto object-contain"
           />
@@ -132,7 +132,7 @@ export function SiteHeader({
             <div className="flex items-center justify-between border-b border-border/60 px-4 py-4">
               <SheetTitle className="flex items-center">
                 <img
-                  src="/joao-tem-logo.svg"
+                  src="/joao-tem-logo.webp"
                   alt="João Tem"
                   className="h-11 w-auto object-contain"
                 />

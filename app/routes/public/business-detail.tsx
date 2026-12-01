@@ -38,13 +38,13 @@ import {
   getBusinessCart,
   setBusinessCart,
 } from "~/lib/cart.server";
-import { SITE_NAME, buildMeta } from "~/lib/seo";
+import { SITE_NAME, breadcrumbLd, buildMeta } from "~/lib/seo";
 import { canonicalFor, getSiteOrigin } from "~/lib/seo.server";
 import {
   hasFeature,
   resolveFlagsForBusiness,
 } from "~/lib/feature-flags.server";
-import { buildDirectionsUrl } from "~/lib/maps";
+import { buildDirectionsUrl, mapsCoordinates } from "~/lib/maps";
 import { effectivePlanTier } from "~/lib/plan";
 import {
   PRODUCT_IMAGE_BUCKET,
@@ -61,8 +61,8 @@ import { isError } from "~/types";
 import type { Route } from "./+types/business-detail";
 
 export const meta: Route.MetaFunction = ({ data }) => {
-  const business = data?.business;
-  if (!business) return [{ title: `Negócio — ${SITE_NAME}` }];
+  if (!data?.business) return [{ title: `Negócio — ${SITE_NAME}` }];
+  const business = data.business;
 
   const category = business.category?.name;
   const city = business.city
@@ -87,28 +87,32 @@ export const meta: Route.MetaFunction = ({ data }) => {
       .filter(Boolean)
       .join(" ");
 
-  const ldAddress = business.city
-    ? {
-        "@type": "PostalAddress",
-        addressLocality: business.city.name,
-        addressRegion: business.city.state,
-        ...(business.neighborhood?.name
-          ? { streetAddress: business.neighborhood.name }
-          : {}),
-        addressCountry: "BR",
-      }
-    : undefined;
-
   const instagramHandle = business.instagram?.replace(/^@/, "");
+  const coords = mapsCoordinates(business.google_maps_url);
+  const origin = data.origin;
+
+  const ogImage =
+    business.cover_url || business.logo_url
+      ? `${origin}/og/negocio/${business.handle}.jpg`
+      : null;
 
   return [
     ...buildMeta({
       title,
       description,
-      canonical: data?.canonical,
-      image: business.cover_url ?? business.logo_url,
+      canonical: data.canonical,
+      image: ogImage,
       type: "profile",
     }),
+    ...(ogImage
+      ? [
+          { property: "og:image:type", content: "image/jpeg" },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+          { property: "og:image:alt", content: `Foto de ${business.name}` },
+          { name: "twitter:image:alt", content: `Foto de ${business.name}` },
+        ]
+      : []),
     {
       "script:ld+json": {
         "@context": "https://schema.org",
@@ -117,15 +121,73 @@ export const meta: Route.MetaFunction = ({ data }) => {
         ...(business.short_description
           ? { description: business.short_description }
           : {}),
-        ...(data?.canonical ? { url: data.canonical } : {}),
-        ...(business.logo_url ? { image: business.logo_url } : {}),
+        url: data.canonical,
+        ...(business.cover_url || business.logo_url
+          ? { image: business.cover_url ?? business.logo_url }
+          : {}),
+        ...(business.logo_url ? { logo: business.logo_url } : {}),
         ...(business.whatsapp ? { telephone: `+55${business.whatsapp}` } : {}),
-        ...(ldAddress ? { address: ldAddress } : {}),
+        ...(business.city
+          ? {
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: business.city.name,
+                addressRegion: business.city.state,
+                addressCountry: "BR",
+              },
+            }
+          : {}),
+        ...(business.neighborhood && business.city
+          ? {
+              containedInPlace: {
+                "@type": "Place",
+                name: `${business.neighborhood.name}, ${business.city.name} - ${business.city.state}`,
+                url: `${origin}/bairro/${business.city.slug}/${business.neighborhood.slug}`,
+              },
+            }
+          : {}),
+        ...(coords
+          ? {
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: Number(coords.lat),
+                longitude: Number(coords.lng),
+              },
+            }
+          : {}),
+        ...(business.google_maps_url ? { hasMap: business.google_maps_url } : {}),
         ...(instagramHandle
           ? { sameAs: [`https://instagram.com/${instagramHandle}`] }
           : {}),
+        ...(data.products.length > 0
+          ? {
+              makesOffer: data.products.map((p) => ({
+                "@type": "Offer",
+                price: (fromPriceCents(p) / 100).toFixed(2),
+                priceCurrency: "BRL",
+                itemOffered: {
+                  "@type": "Product",
+                  name: p.name,
+                  ...(p.description ? { description: p.description } : {}),
+                  ...(p.images[0]?.url ? { image: p.images[0].url } : {}),
+                },
+              })),
+            }
+          : {}),
       },
     },
+    breadcrumbLd([
+      { name: SITE_NAME, url: `${origin}/` },
+      ...(business.category
+        ? [
+            {
+              name: business.category.name,
+              url: `${origin}/categoria/${business.category.slug}`,
+            },
+          ]
+        : []),
+      { name: business.name, url: data.canonical },
+    ]),
   ];
 };
 
@@ -141,13 +203,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response("Negócio não encontrado", { status: 404 });
 
   const business = businessResult.success;
-
-  const ownerResult = await businessesRepo.getOwnerIdByHandle({
-    supabase: ctx.supabase,
-    handle: params.handle,
-  });
-  const isSystemOwned =
-    !isError(ownerResult) && ownerResult.success?.user_id === SYSTEM_USER_ID;
+  const isSystemOwned = business.user_id === SYSTEM_USER_ID;
 
   const effTier = effectivePlanTier(business);
   // Only Ouro businesses have a public profile page. Básico (or expired/no
@@ -156,37 +212,37 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response("Negócio não encontrado", { status: 404 });
   }
 
-  const flags = await resolveFlagsForBusiness({
-    supabase: ctx.supabase,
-    businessId: business.id,
-    planTier: effTier,
-  });
+  const [flags, productsResult, promotionsResult, similarResult] =
+    await Promise.all([
+      resolveFlagsForBusiness({
+        supabase: ctx.supabase,
+        businessId: business.id,
+        planTier: effTier,
+      }),
+      productsRepo.listPublicByBusiness({
+        supabase: ctx.supabase,
+        businessId: business.id,
+      }),
+      promotionsRepo.listPublicActiveToday({
+        supabase: ctx.supabase,
+        businessId: business.id,
+      }),
+      businessesRepo.listPublicGoldFirstThenBasico({
+        supabase: ctx.supabase,
+        categoryId: business.category?.id,
+        cityId: business.city?.id,
+        limit: 9,
+      }),
+    ]);
   const showProducts = hasFeature(flags, "vitrine_produtos");
   const showPromotions = hasFeature(flags, "promocoes_semana");
   const showSeloOuro = hasFeature(flags, "selo_ouro");
-
-  const [productsResult, promotionsResult, similarResult] = await Promise.all([
-    showProducts
-      ? productsRepo.listPublicByBusiness({
-        supabase: ctx.supabase,
-        businessId: business.id,
-      })
-      : Promise.resolve({ success: [] as never[] }),
-    showPromotions
-      ? promotionsRepo.listPublicActiveToday({
-        supabase: ctx.supabase,
-        businessId: business.id,
-      })
-      : Promise.resolve({ success: [] as never[] }),
-    businessesRepo.listPublicGoldFirstThenBasico({
-      supabase: ctx.supabase,
-      categoryId: business.category?.id,
-      cityId: business.city?.id,
-      limit: 9,
-    }),
-  ]);
-  const products = isError(productsResult) ? [] : productsResult.success;
-  const promotions = isError(promotionsResult) ? [] : promotionsResult.success;
+  const products =
+    showProducts && !isError(productsResult) ? productsResult.success : [];
+  const promotions =
+    showPromotions && !isError(promotionsResult)
+      ? promotionsResult.success
+      : [];
   const similar = (isError(similarResult) ? [] : similarResult.success)
     .filter((b) => b.id !== business.id)
     .slice(0, 8)
@@ -442,6 +498,15 @@ function computeUnitPrice(
     const v = g.values.find((x) => x.id === selectedId) ?? g.values[0];
     return sum + valuePrice(v);
   }, 0);
+}
+
+function fromPriceCents(product: PublicProduct): number {
+  return computeUnitPrice(
+    product,
+    Object.fromEntries(
+      product.optionGroups.map((g) => [g.id, cheapestValue(g).id]),
+    ),
+  );
 }
 
 function buildCartKey(
@@ -1465,7 +1530,7 @@ function BusinessResponsibilityFooter({
           ) : null}
         </div>
         <p className="mx-auto mt-5 max-w-xl text-[11px] leading-relaxed text-muted-foreground">
-          O JoaoTem é uma plataforma de divulgação e conexão digital entre
+          O João Tem é uma plataforma de divulgação e conexão digital entre
           consumidores e lojistas parceiros. A venda, o pagamento, a entrega e a
           responsabilidade pelos produtos são exclusivamente do lojista
           identificado acima.

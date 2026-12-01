@@ -2,20 +2,46 @@ import { Link, useLoaderData } from "react-router";
 import { BusinessCard } from "~/components/business/business-card";
 import { SiteHeader } from "~/components/nav/site-header";
 import { getSessionAndProfile } from "~/lib/auth.server";
+import {
+	SITE_NAME,
+	breadcrumbLd,
+	buildMeta,
+	businessListLd,
+} from "~/lib/seo";
+import { canonicalFor, getSiteOrigin } from "~/lib/seo.server";
 import { getPublicUrl } from "~/lib/storage.server";
 import * as businessesRepo from "~/repositories/businesses";
 import * as neighborhoodsRepo from "~/repositories/neighborhoods";
 import { isError } from "~/types";
 import type { Route } from "./+types/neighborhood";
 
+function neighborhoodIntro(name: string, area: string, count: number) {
+	if (count === 0)
+		return `Ainda não há negócios no bairro ${name}, em ${area}, no ${SITE_NAME}.`;
+	return `${count} ${count === 1 ? "negócio" : "negócios"} no bairro ${name}, em ${area}. Veja os contatos e fale direto pelo WhatsApp.`;
+}
+
 export const meta: Route.MetaFunction = ({ data }) => {
-	if (!data?.neighborhood) return [{ title: "Bairro — JoaoTem" }];
-	const n = data.neighborhood;
-	const city = Array.isArray(n.cities) ? n.cities[0] : n.cities;
+	if (!data?.neighborhood)
+		return [{ title: `Bairro — ${SITE_NAME}` }];
+	const { neighborhood, businesses, canonical, origin } = data;
+	const city = Array.isArray(neighborhood.cities)
+		? neighborhood.cities[0]
+		: neighborhood.cities;
+	const area = `${city?.name} - ${city?.state}`;
 	return [
-		{
-			title: `${n.name} — ${city?.name ?? ""} — JoaoTem`,
-		},
+		...buildMeta({
+			title: `Negócios no bairro ${neighborhood.name} em ${area} | ${SITE_NAME}`,
+			description: neighborhoodIntro(neighborhood.name, area, businesses.length),
+			canonical,
+			robots: businesses.length === 0 ? "noindex, follow" : undefined,
+		}),
+		businessListLd(origin, businesses),
+		breadcrumbLd([
+			{ name: SITE_NAME, url: `${origin}/` },
+			{ name: "Negócios", url: `${origin}/negocios` },
+			{ name: neighborhood.name, url: canonical },
+		]),
 	];
 };
 
@@ -38,6 +64,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	if (isError(businesses)) throw new Response(businesses.error, { status: 500 });
 
 	return {
+		canonical: canonicalFor(request),
+		origin: getSiteOrigin(request),
 		user: ctx.user
 			? { id: ctx.user.id, email: ctx.user.email ?? null }
 			: null,
@@ -70,6 +98,13 @@ export default function NeighborhoodPage() {
 				<p className="text-sm text-muted-foreground">
 					{city?.name} - {city?.state}
 				</p>
+				<p className="mt-1 text-sm text-muted-foreground">
+					{neighborhoodIntro(
+						neighborhood.name,
+						`${city?.name} - ${city?.state}`,
+						businesses.length,
+					)}
+				</p>
 				<div className="pt-6">
 					{businesses.length === 0 ? (
 						<div className="rounded-2xl border border-dashed border-border/70 px-6 py-12 text-center">
@@ -79,9 +114,10 @@ export default function NeighborhoodPage() {
 						</div>
 					) : (
 						<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-							{businesses.map((b) => (
+							{businesses.map((b, i) => (
 								<li key={b.id}>
 									<BusinessCard
+										priority={i === 0}
 										business={b}
 										logoUrl={b.logo_url}
 										coverUrl={b.cover_url}

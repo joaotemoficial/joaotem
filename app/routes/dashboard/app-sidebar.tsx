@@ -134,7 +134,7 @@ export function AppSidebar({
           className="flex items-center justify-center rounded-xl px-1.5 py-1 outline-hidden ring-sidebar-ring transition-colors focus-visible:ring-2"
         >
           <img
-            src="/joao-tem-logo.svg"
+            src="/joao-tem-logo.webp"
             alt="João Tem"
             className="h-8 w-auto object-contain"
           />

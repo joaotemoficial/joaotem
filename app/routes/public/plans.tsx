@@ -34,6 +34,8 @@ import { SiteFooter } from "~/components/nav/site-footer";
 import { SiteHeader } from "~/components/nav/site-header";
 import { PlanPricingCard } from "~/components/pricing/plan-pricing-card";
 import { getSessionAndProfile } from "~/lib/auth.server";
+import { SITE_AREA, SITE_NAME, buildMeta } from "~/lib/seo";
+import { canonicalFor } from "~/lib/seo.server";
 import * as featureFlagsRepo from "~/repositories/feature-flags";
 import type { FeatureFlagRow } from "~/repositories/feature-flags";
 import { isError } from "~/types";
@@ -224,13 +226,13 @@ const FAQ_ITEMS = [
 // copy from a João Tem vitrine, so the example mirrors the real experience.
 const DEMO_ACAI = [
   {
-    img: "/screenshots/acai-ferrero.jpg",
+    img: "/screenshots/acai-ferrero.webp",
     name: "Especial: Ferrero Rocher",
     desc: "Copo 500ml: açaí, Nutella original, castanha granulada, leite ninho e bombom Ferrero Rocher.",
     priceCents: 2999,
   },
   {
-    img: "/screenshots/acai-copo.jpg",
+    img: "/screenshots/acai-copo.webp",
     name: "Especial: Copo Prime",
     desc: "Copo 500ml: açaí, morango, leite ninho, Kit Kat e cobertura especial.",
     priceCents: 2799,
@@ -244,12 +246,12 @@ function brl(cents: number): string {
 // Illustrative results for the website-search showcase card.
 const SEARCH_RESULTS = [
   {
-    img: "/screenshots/acai-copo.jpg",
+    img: "/screenshots/acai-copo.webp",
     name: "Prime Açaí",
     cat: "Alimentação · Centro",
   },
   {
-    img: "/screenshots/acai-ferrero.jpg",
+    img: "/screenshots/acai-ferrero.webp",
     name: "Açaí da Praça",
     cat: "Sobremesas · Centro",
   },
@@ -525,7 +527,7 @@ function DemoBusinessCard() {
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <div className="relative h-36 overflow-hidden">
         <img
-          src="/screenshots/acai-copo.jpg"
+          src="/screenshots/acai-copo.webp"
           alt="Prime Açaí"
           loading="lazy"
           className="h-full w-full object-cover"
@@ -561,7 +563,7 @@ function DemoInstagram() {
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
       <div className="flex items-center gap-2.5 px-3.5 py-3">
         <img
-          src="/screenshots/acai-ferrero.jpg"
+          src="/screenshots/acai-ferrero.webp"
           alt=""
           loading="lazy"
           className="size-9 rounded-full object-cover ring-1 ring-border"
@@ -576,7 +578,7 @@ function DemoInstagram() {
       </div>
       <div className="relative">
         <img
-          src="/screenshots/acai-ferrero.jpg"
+          src="/screenshots/acai-ferrero.webp"
           alt="Publicação do Prime Açaí"
           loading="lazy"
           className="aspect-square w-full object-cover"
@@ -598,12 +600,23 @@ function DemoInstagram() {
   );
 }
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Planos — João Tem" },
-  {
-    name: "description",
-    content:
+export const meta: Route.MetaFunction = ({ data }) => [
+  ...buildMeta({
+    title: `Planos para anunciar seu negócio em ${SITE_AREA} | ${SITE_NAME}`,
+    description:
       "Escolha o plano ideal para o seu negócio em Orós aparecer na busca do WhatsApp, ter vitrine online e vender mais no João Tem.",
+    canonical: data?.canonical,
+  }),
+  {
+    "script:ld+json": {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
   },
 ];
 
@@ -624,6 +637,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   return {
+    canonical: canonicalFor(request),
     user: ctx.user ? { id: ctx.user.id, email: ctx.user.email ?? null } : null,
     profile: ctx.profile,
     flags: flags.success,
@@ -658,7 +672,7 @@ export default function Plans() {
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage:
-              "url(/WhatsApp%20Image%202026-05-25%20at%2015.01.17.jpeg)",
+              "url(/hero-bg.webp)",
           }}
         />
         <div

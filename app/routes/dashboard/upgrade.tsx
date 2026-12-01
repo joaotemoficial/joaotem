@@ -24,7 +24,7 @@ import { isError } from "~/types";
 import type { Route } from "./+types/upgrade";
 
 export const meta: Route.MetaFunction = () => [
-	{ title: "Solicitar plano — JoaoTem" },
+	{ title: "Solicitar plano — João Tem" },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {

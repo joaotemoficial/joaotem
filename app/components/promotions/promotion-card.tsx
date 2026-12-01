@@ -20,10 +20,12 @@ export type PromotionCardData = {
 export function PromotionCard({
   promotion,
   whatsappMessage,
+  priority = false,
 }: {
   promotion: PromotionCardData;
   /** When set, the WhatsApp button opens a chat pre-filled with this message. */
   whatsappMessage?: string;
+  priority?: boolean;
 }) {
   const p = promotion;
   const whatsappLink = p.business?.whatsapp
@@ -43,7 +45,8 @@ export function PromotionCard({
               src={p.cover_url}
               alt=""
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
             />
           ) : (
             <div className="grid h-full w-full place-items-center bg-gradient-to-br from-primary to-[hsl(219,50%,35%)] transition-transform duration-300 group-hover:scale-[1.02]">

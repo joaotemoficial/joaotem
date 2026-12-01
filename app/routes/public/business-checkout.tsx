@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { posthog } from "~/lib/posthog.client";
 import { ChevronLeft, ImageOff, ShoppingBag } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useEffect, useMemo, useState } from "react";
@@ -33,7 +33,7 @@ import { isError } from "~/types";
 import type { Route } from "./+types/business-checkout";
 
 export const meta: Route.MetaFunction = ({ data }) => {
-  if (!data?.business) return [{ title: "Checkout — JoaoTem" }];
+  if (!data?.business) return [{ title: "Checkout — João Tem" }];
   return [{ title: `Finalizar pedido — ${data.business.name}` }];
 };
 
@@ -110,7 +110,6 @@ export async function action({ params, request }: Route.ActionArgs) {
 export default function BusinessCheckout() {
   const { user, profile, business, items } = useLoaderData<typeof loader>();
   const clearFetcher = useFetcher();
-  const posthog = usePostHog();
 
   useEffect(() => {
     posthog?.capture("checkout_started", {

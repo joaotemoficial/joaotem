@@ -1,4 +1,40 @@
 {
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "cookie",
+          "value": {
+            "re": "^(.*;\\s*)?(sb-[^=;]+-auth-token(\\.\\d+)?|jt_cart)=.*$"
+          }
+        }
+      ],
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": {
+            "key": "x-jt-personal"
+          },
+          "args": "1"
+        }
+      ],
+      "continue": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)\\.(webp|png|jpg|jpeg|svg|ico)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/ingest/static/(.*)",

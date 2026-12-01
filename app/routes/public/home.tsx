@@ -12,7 +12,6 @@ import { PROMOTION_IMAGE_BUCKET, getPublicUrl } from "~/lib/storage.server";
 import * as businessesRepo from "~/repositories/businesses";
 import * as categoriesRepo from "~/repositories/categories";
 import * as citiesRepo from "~/repositories/cities";
-import * as productsRepo from "~/repositories/products";
 import * as promotionsRepo from "~/repositories/promotions";
 import { isError } from "~/types";
 import type { Route } from "./+types/home";
@@ -186,6 +185,24 @@ export const meta: Route.MetaFunction = ({ data }) => {
           : {}),
       },
     },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: SITE_NAME,
+        url: origin ?? undefined,
+        logo: origin ? `${origin}/pwa-512x512.png` : undefined,
+        description,
+        areaServed: "Orós - CE",
+        email: "joaotemoficial@gmail.com",
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: `+${ACTIVATION_WHATSAPP}`,
+          contactType: "customer service",
+          availableLanguage: "pt-BR",
+        },
+      },
+    },
   ];
 };
 
@@ -195,12 +212,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Landing page: 6 random Ouro businesses + today's promotions feed.
   // Search/filtering lives on /negocios and /promocoes.
   const [businesses, categories, cities, promotions] = await Promise.all([
-    businessesRepo.listPublic({
-      supabase: ctx.supabase,
-      limit: 6,
-      random: true,
-      planFilter: "ouro",
-    }),
+    businessesRepo.listFeaturedOuro({ supabase: ctx.supabase, limit: 6 }),
     categoriesRepo.listActive({ supabase: ctx.supabase }),
     citiesRepo.listActive({ supabase: ctx.supabase }),
     promotionsRepo.listPublicTodayFeed({
@@ -222,14 +234,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const promotionsList = isError(promotions) ? [] : promotions.success;
 
-  const showcaseResult = await productsRepo.listBusinessIdsWithActiveProducts({
-    supabase: ctx.supabase,
-    businessIds: businesses.success.map((b) => b.id),
-  });
-  const businessesWithShowcase = isError(showcaseResult)
-    ? new Set<string>()
-    : showcaseResult.success;
-
   return {
     canonical: canonicalFor(request, "/"),
     origin: getSiteOrigin(request),
@@ -239,7 +243,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       ...b,
       logo_url: getPublicUrl(ctx.supabase, "business-logos", b.logo_path),
       cover_url: getPublicUrl(ctx.supabase, "business-covers", b.cover_path),
-      has_showcase_items: businessesWithShowcase.has(b.id),
+      has_showcase_items: b.has_showcase_items === true,
     })),
     promotions: promotionsList.map((p) => {
       const cover = (p.images ?? [])
@@ -304,13 +308,14 @@ export default function Home() {
         id="hero"
         className="relative overflow-hidden border-b border-border/60 py-16 sm:py-24 lg:py-32"
       >
-        <div
+        <img
           aria-hidden
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage:
-              "url(/WhatsApp%20Image%202026-05-25%20at%2015.01.17.jpeg)",
-          }}
+          alt=""
+          src="/hero-bg.webp"
+          srcSet="/hero-bg-640.webp 640w, /hero-bg-828.webp 828w, /hero-bg.webp 1280w"
+          sizes="100vw"
+          fetchPriority="high"
+          className="absolute inset-0 size-full object-cover"
         />
         <div aria-hidden className="absolute inset-0 bg-[#102A43]/80" />
 
@@ -321,7 +326,7 @@ export default function Home() {
               className="pointer-events-none absolute inset-x-0 top-[34px] -z-10 mx-auto h-[220px] w-[520px] max-w-[90vw] animate-jt-hero-glow rounded-[60px] bg-[linear-gradient(135deg,rgba(37,99,235,0.22),rgba(96,165,250,0.35),rgba(37,99,235,0.18))] blur-[50px]"
             />
             <img
-              src="/SVG2.svg"
+              src="/joao-tem-mascote.webp"
               alt="João Tem"
               className="mx-auto size-72 animate-jt-hero-logo object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.24)]"
               style={{ marginBottom: "-18px" }}
@@ -423,18 +428,18 @@ export default function Home() {
 
           <div className="mt-6 overflow-hidden rounded-[1.5rem] bg-white text-[#102A43] shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
             <img
-              src="/sponsor-banner.jpeg"
+              src="/sponsor-banner.webp"
               alt="Capa premium do patrocinador oficial"
               className="h-40 w-full bg-[#102A43] object-cover min-[480px]:hidden"
             />
             <img
-              src="/sponsor-banner-desktop.jpeg"
+              src="/sponsor-banner-desktop.webp"
               alt="Capa premium do patrocinador oficial"
               className="hidden h-auto w-full bg-[#102A43] object-contain min-[480px]:block"
             />
             <div className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
               <img
-                src="/sponsor-logo.jpeg"
+                src="/sponsor-logo.webp"
                 alt="Logo do patrocinador oficial"
                 className="size-11 shrink-0 rounded-[0.9rem] object-cover"
               />
@@ -630,7 +635,7 @@ export default function Home() {
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
                 <img
-                  src="/SVG2.svg"
+                  src="/joao-tem-mascote.webp"
                   alt="João Tem"
                   className="w-[52%] max-w-[285px] animate-jt-float object-contain drop-shadow-[0_24px_36px_rgba(16,42,67,0.18)]"
                 />
@@ -765,7 +770,7 @@ export default function Home() {
 
           <div className="relative hidden min-h-[330px] overflow-hidden md:block">
             <img
-              src="/plan-cta-callout.jpeg"
+              src="/plan-cta-callout.webp"
               alt="Empreendedor local"
               className="absolute inset-0 size-full object-cover"
             />

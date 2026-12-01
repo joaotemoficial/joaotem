@@ -1,6 +1,6 @@
 import { type SubmissionResult, useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
-import { usePostHog } from "@posthog/react";
+import { posthog } from "~/lib/posthog.client";
 import { useEffect } from "react";
 import { useLoaderData, useNavigation } from "react-router";
 import { BusinessOnboardingForm } from "~/components/business/business-onboarding-form";
@@ -15,7 +15,7 @@ import { unwrap } from "~/types";
 import type { Route } from "./+types/business-new";
 
 export const meta: Route.MetaFunction = () => [
-	{ title: "Cadastrar Negócio — JoaoTem" },
+	{ title: "Cadastrar Negócio — João Tem" },
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -81,7 +81,6 @@ export async function action({ request }: Route.ActionArgs) {
 export default function BusinessNew({ actionData }: Route.ComponentProps) {
 	const { categories, cities, neighborhoods, requestedPlan, planLocked } =
 		useLoaderData<typeof loader>();
-	const posthog = usePostHog();
 
 	// On a successful submission the action returns the confirmation payload
 	// (instead of redirecting) so we can render the "Cadastro iniciado!" screen.

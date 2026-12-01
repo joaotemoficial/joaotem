@@ -30,6 +30,7 @@ export function BusinessCard({
   logoUrl,
   coverUrl,
   hasShowcaseItems = true,
+  priority = false,
 }: {
   business: BusinessCardData;
   logoUrl: string | null;
@@ -38,6 +39,7 @@ export function BusinessCard({
   // An Ouro card only links to the vitrine when there's something to show;
   // otherwise it falls back to Instagram.
   hasShowcaseItems?: boolean;
+  priority?: boolean;
 }) {
   const isOuro = business.plan_tier === "ouro";
   // Only Ouro businesses have a public profile page. Básico cards must not
@@ -65,7 +67,8 @@ export function BusinessCard({
               src={coverUrl}
               alt=""
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
             />
           ) : (
             <div className="grid h-full w-full place-items-center bg-gradient-to-br from-primary to-[hsl(219,50%,35%)] transition-transform duration-500 group-hover:scale-105">
