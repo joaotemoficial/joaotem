@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { posthog } from "~/lib/posthog.client";
 import { useEffect } from "react";
 import { Outlet, data, useLoaderData } from "react-router";
 import {
@@ -70,7 +70,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function DashboardLayout() {
 	const { user, profile, businesses, activeBusiness } =
 		useLoaderData<typeof loader>();
-	const posthog = usePostHog();
 
 	useEffect(() => {
 		if (user?.id) {
