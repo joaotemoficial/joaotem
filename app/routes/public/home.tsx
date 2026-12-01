@@ -308,13 +308,14 @@ export default function Home() {
         id="hero"
         className="relative overflow-hidden border-b border-border/60 py-16 sm:py-24 lg:py-32"
       >
-        <div
+        <img
           aria-hidden
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage:
-              "url(/hero-bg.webp)",
-          }}
+          alt=""
+          src="/hero-bg.webp"
+          srcSet="/hero-bg-640.webp 640w, /hero-bg-828.webp 828w, /hero-bg.webp 1280w"
+          sizes="100vw"
+          fetchPriority="high"
+          className="absolute inset-0 size-full object-cover"
         />
         <div aria-hidden className="absolute inset-0 bg-[#102A43]/80" />
 
