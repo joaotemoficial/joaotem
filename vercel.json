@@ -1,4 +1,29 @@
 {
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "cookie",
+          "value": {
+            "re": "^(.*;\\s*)?(sb-[^=;]+-auth-token(\\.\\d+)?|jt_cart)=.*$"
+          }
+        }
+      ],
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": {
+            "key": "x-jt-personal"
+          },
+          "args": "1"
+        }
+      ],
+      "continue": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/ingest/static/(.*)",

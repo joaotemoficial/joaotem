@@ -8,6 +8,7 @@ import {
 } from "react-router";
 
 import { InstallPrompt } from "~/components/pwa/InstallPrompt";
+import { cdnCacheMiddleware } from "~/lib/cdn-cache";
 import { posthog } from "~/lib/posthog.client";
 import { posthogMiddleware } from "~/lib/posthog-middleware";
 import { RegisterPWA } from "~/components/pwa/RegisterPWA";
@@ -15,7 +16,10 @@ import { Toaster } from "~/components/ui/sonner";
 import type { Route } from "./+types/root";
 import "./app.css";
 
-export const middleware: Route.MiddlewareFunction[] = [posthogMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  cdnCacheMiddleware,
+  posthogMiddleware,
+];
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
