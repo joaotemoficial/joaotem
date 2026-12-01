@@ -14,7 +14,6 @@
     "@conform-to/react": "^1.19.1",
     "@conform-to/zod": "^1.19.1",
     "@fontsource-variable/geist": "^5.2.8",
-    "@posthog/react": "^1.10.3",
     "@react-router/node": "7.15.0",
     "@react-router/serve": "7.15.0",
     "@supabase/ssr": "^0.10.2",
