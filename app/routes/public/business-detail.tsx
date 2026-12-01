@@ -91,14 +91,28 @@ export const meta: Route.MetaFunction = ({ data }) => {
   const coords = mapsCoordinates(business.google_maps_url);
   const origin = data.origin;
 
+  const ogImage =
+    business.cover_url || business.logo_url
+      ? `${origin}/og/negocio/${business.handle}.jpg`
+      : null;
+
   return [
     ...buildMeta({
       title,
       description,
       canonical: data.canonical,
-      image: business.cover_url ?? business.logo_url,
+      image: ogImage,
       type: "profile",
     }),
+    ...(ogImage
+      ? [
+          { property: "og:image:type", content: "image/jpeg" },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+          { property: "og:image:alt", content: `Foto de ${business.name}` },
+          { name: "twitter:image:alt", content: `Foto de ${business.name}` },
+        ]
+      : []),
     {
       "script:ld+json": {
         "@context": "https://schema.org",

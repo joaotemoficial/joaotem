@@ -20,6 +20,7 @@ export default [
 	route("robots.txt", "routes/seo/robots.txt.ts"),
 	route("sitemap.xml", "routes/seo/sitemap.xml.ts"),
 	route("llms.txt", "routes/seo/llms.txt.ts"),
+	route("og/negocio/:file", "routes/seo/og-business.ts"),
 
 	route("login", "routes/auth/login.tsx"),
 	route("signup", "routes/auth/signup.tsx"),
