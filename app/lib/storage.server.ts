@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import sharp from "sharp";
 import type { Database } from "~/database.types";
 import { error, success } from "~/types";
 
@@ -7,19 +8,40 @@ export type BusinessImageBucket = "business-logos" | "business-covers";
 export const PRODUCT_IMAGE_BUCKET = "business-product-images" as const;
 export const PROMOTION_IMAGE_BUCKET = "business-promotion-images" as const;
 
-function extFromMime(mime: string): string {
-	switch (mime) {
-		case "image/png":
-			return "png";
-		case "image/jpeg":
-			return "jpg";
-		case "image/webp":
-			return "webp";
-		case "image/gif":
-			return "gif";
-		default:
-			return "bin";
-	}
+const MAX_EDGE_PX = {
+	logo: 256,
+	cover: 1280,
+	product: 1024,
+	promotion: 1024,
+} as const;
+
+export type ImageKind = keyof typeof MAX_EDGE_PX;
+
+export function toWebp(input: ArrayBuffer | Buffer, kind: ImageKind) {
+	const edge = MAX_EDGE_PX[kind];
+	return sharp(input, { animated: true })
+		.rotate()
+		.resize(edge, edge, { fit: "inside", withoutEnlargement: true })
+		.webp({ quality: 78 })
+		.toBuffer();
+}
+
+async function uploadWebp(
+	supabase: Supabase,
+	bucket: string,
+	pathWithoutExt: string,
+	file: File,
+	kind: ImageKind,
+) {
+	const path = `${pathWithoutExt}.webp`;
+	const body = await toWebp(await file.arrayBuffer(), kind).catch(() => null);
+	if (!body) return error("Imagem inválida");
+	const { error: uploadError } = await supabase.storage
+		.from(bucket)
+		.upload(path, body, { upsert: true, contentType: "image/webp" });
+	if (uploadError) return error(uploadError.message);
+	const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+	return success({ path, publicUrl: data.publicUrl });
 }
 
 export async function uploadBusinessImage({
@@ -35,14 +57,13 @@ export async function uploadBusinessImage({
 	businessId: string;
 	file: File;
 }) {
-	const ext = extFromMime(file.type);
-	const path = `${userId}/${businessId}.${ext}`;
-	const { error: uploadError } = await supabase.storage
-		.from(bucket)
-		.upload(path, file, { upsert: true, contentType: file.type });
-	if (uploadError) return error(uploadError.message);
-	const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-	return success({ path, publicUrl: data.publicUrl });
+	return uploadWebp(
+		supabase,
+		bucket,
+		`${userId}/${businessId}`,
+		file,
+		bucket === "business-logos" ? "logo" : "cover",
+	);
 }
 
 export async function uploadProductImage({
@@ -60,14 +81,13 @@ export async function uploadProductImage({
 	imageId: string;
 	file: File;
 }) {
-	const ext = extFromMime(file.type);
-	const path = `${userId}/${businessId}/${productId}/${imageId}.${ext}`;
-	const { error: uploadError } = await supabase.storage
-		.from(PRODUCT_IMAGE_BUCKET)
-		.upload(path, file, { upsert: true, contentType: file.type });
-	if (uploadError) return error(uploadError.message);
-	const { data } = supabase.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(path);
-	return success({ path, publicUrl: data.publicUrl });
+	return uploadWebp(
+		supabase,
+		PRODUCT_IMAGE_BUCKET,
+		`${userId}/${businessId}/${productId}/${imageId}`,
+		file,
+		"product",
+	);
 }
 
 export async function uploadPromotionImage({
@@ -85,14 +105,13 @@ export async function uploadPromotionImage({
 	imageId: string;
 	file: File;
 }) {
-	const ext = extFromMime(file.type);
-	const path = `${userId}/${businessId}/${promotionId}/${imageId}.${ext}`;
-	const { error: uploadError } = await supabase.storage
-		.from(PROMOTION_IMAGE_BUCKET)
-		.upload(path, file, { upsert: true, contentType: file.type });
-	if (uploadError) return error(uploadError.message);
-	const { data } = supabase.storage.from(PROMOTION_IMAGE_BUCKET).getPublicUrl(path);
-	return success({ path, publicUrl: data.publicUrl });
+	return uploadWebp(
+		supabase,
+		PROMOTION_IMAGE_BUCKET,
+		`${userId}/${businessId}/${promotionId}/${imageId}`,
+		file,
+		"promotion",
+	);
 }
 
 export async function deleteFromBucket({

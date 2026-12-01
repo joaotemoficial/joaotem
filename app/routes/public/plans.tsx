@@ -224,13 +224,13 @@ const FAQ_ITEMS = [
 // copy from a João Tem vitrine, so the example mirrors the real experience.
 const DEMO_ACAI = [
   {
-    img: "/screenshots/acai-ferrero.jpg",
+    img: "/screenshots/acai-ferrero.webp",
     name: "Especial: Ferrero Rocher",
     desc: "Copo 500ml: açaí, Nutella original, castanha granulada, leite ninho e bombom Ferrero Rocher.",
     priceCents: 2999,
   },
   {
-    img: "/screenshots/acai-copo.jpg",
+    img: "/screenshots/acai-copo.webp",
     name: "Especial: Copo Prime",
     desc: "Copo 500ml: açaí, morango, leite ninho, Kit Kat e cobertura especial.",
     priceCents: 2799,
@@ -244,12 +244,12 @@ function brl(cents: number): string {
 // Illustrative results for the website-search showcase card.
 const SEARCH_RESULTS = [
   {
-    img: "/screenshots/acai-copo.jpg",
+    img: "/screenshots/acai-copo.webp",
     name: "Prime Açaí",
     cat: "Alimentação · Centro",
   },
   {
-    img: "/screenshots/acai-ferrero.jpg",
+    img: "/screenshots/acai-ferrero.webp",
     name: "Açaí da Praça",
     cat: "Sobremesas · Centro",
   },
@@ -525,7 +525,7 @@ function DemoBusinessCard() {
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <div className="relative h-36 overflow-hidden">
         <img
-          src="/screenshots/acai-copo.jpg"
+          src="/screenshots/acai-copo.webp"
           alt="Prime Açaí"
           loading="lazy"
           className="h-full w-full object-cover"
@@ -561,7 +561,7 @@ function DemoInstagram() {
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm">
       <div className="flex items-center gap-2.5 px-3.5 py-3">
         <img
-          src="/screenshots/acai-ferrero.jpg"
+          src="/screenshots/acai-ferrero.webp"
           alt=""
           loading="lazy"
           className="size-9 rounded-full object-cover ring-1 ring-border"
@@ -576,7 +576,7 @@ function DemoInstagram() {
       </div>
       <div className="relative">
         <img
-          src="/screenshots/acai-ferrero.jpg"
+          src="/screenshots/acai-ferrero.webp"
           alt="Publicação do Prime Açaí"
           loading="lazy"
           className="aspect-square w-full object-cover"
@@ -658,7 +658,7 @@ export default function Plans() {
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage:
-              "url(/WhatsApp%20Image%202026-05-25%20at%2015.01.17.jpeg)",
+              "url(/hero-bg.webp)",
           }}
         />
         <div

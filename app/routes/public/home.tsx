@@ -309,7 +309,7 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage:
-              "url(/WhatsApp%20Image%202026-05-25%20at%2015.01.17.jpeg)",
+              "url(/hero-bg.webp)",
           }}
         />
         <div aria-hidden className="absolute inset-0 bg-[#102A43]/80" />
@@ -321,7 +321,7 @@ export default function Home() {
               className="pointer-events-none absolute inset-x-0 top-[34px] -z-10 mx-auto h-[220px] w-[520px] max-w-[90vw] animate-jt-hero-glow rounded-[60px] bg-[linear-gradient(135deg,rgba(37,99,235,0.22),rgba(96,165,250,0.35),rgba(37,99,235,0.18))] blur-[50px]"
             />
             <img
-              src="/SVG2.svg"
+              src="/joao-tem-mascote.webp"
               alt="João Tem"
               className="mx-auto size-72 animate-jt-hero-logo object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.24)]"
               style={{ marginBottom: "-18px" }}
@@ -423,18 +423,18 @@ export default function Home() {
 
           <div className="mt-6 overflow-hidden rounded-[1.5rem] bg-white text-[#102A43] shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
             <img
-              src="/sponsor-banner.jpeg"
+              src="/sponsor-banner.webp"
               alt="Capa premium do patrocinador oficial"
               className="h-40 w-full bg-[#102A43] object-cover min-[480px]:hidden"
             />
             <img
-              src="/sponsor-banner-desktop.jpeg"
+              src="/sponsor-banner-desktop.webp"
               alt="Capa premium do patrocinador oficial"
               className="hidden h-auto w-full bg-[#102A43] object-contain min-[480px]:block"
             />
             <div className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
               <img
-                src="/sponsor-logo.jpeg"
+                src="/sponsor-logo.webp"
                 alt="Logo do patrocinador oficial"
                 className="size-11 shrink-0 rounded-[0.9rem] object-cover"
               />
@@ -630,7 +630,7 @@ export default function Home() {
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
                 <img
-                  src="/SVG2.svg"
+                  src="/joao-tem-mascote.webp"
                   alt="João Tem"
                   className="w-[52%] max-w-[285px] animate-jt-float object-contain drop-shadow-[0_24px_36px_rgba(16,42,67,0.18)]"
                 />
@@ -765,7 +765,7 @@ export default function Home() {
 
           <div className="relative hidden min-h-[330px] overflow-hidden md:block">
             <img
-              src="/plan-cta-callout.jpeg"
+              src="/plan-cta-callout.webp"
               alt="Empreendedor local"
               className="absolute inset-0 size-full object-cover"
             />

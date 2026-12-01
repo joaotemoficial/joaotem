@@ -79,9 +79,10 @@ export default function NeighborhoodPage() {
 						</div>
 					) : (
 						<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-							{businesses.map((b) => (
+							{businesses.map((b, i) => (
 								<li key={b.id}>
 									<BusinessCard
+										priority={i === 0}
 										business={b}
 										logoUrl={b.logo_url}
 										coverUrl={b.cover_url}

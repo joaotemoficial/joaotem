@@ -175,9 +175,9 @@ export default function PromotionsIndex() {
             </div>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {promotions.map((p) => (
+              {promotions.map((p, i) => (
                 <li key={p.id}>
-                  <PromotionCard promotion={p} />
+                  <PromotionCard promotion={p} priority={i === 0} />
                 </li>
               ))}
             </ul>

@@ -15,7 +15,7 @@ export function SiteFooter({ className }: { className?: string }) {
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-12 text-center">
         <Link to="/" aria-label="João Tem" className="inline-flex items-center">
           <img
-            src="/joao-tem-logo.svg"
+            src="/joao-tem-logo.webp"
             alt="João Tem"
             className="h-14 w-auto object-contain"
           />
