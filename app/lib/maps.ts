@@ -3,20 +3,22 @@
 // pairs are intermediate references like the city); the `@lat,lng` viewport
 // center is a coarser fallback. If neither parses (e.g. shortened
 // `maps.app.goo.gl` links), return the raw URL so the chip still works.
+export function mapsCoordinates(
+	raw: string | null | undefined,
+): { lat: string; lng: string } | null {
+	const url = raw?.trim();
+	if (!url) return null;
+	const match =
+		[...url.matchAll(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/g)].at(-1) ??
+		url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+	return match ? { lat: match[1], lng: match[2] } : null;
+}
+
 export function buildDirectionsUrl(raw: string | null | undefined): string | null {
 	const url = raw?.trim();
 	if (!url) return null;
-
-	const dataPairs = [...url.matchAll(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/g)];
-	const last = dataPairs.at(-1);
-	if (last) {
-		return `https://www.google.com/maps/dir/?api=1&destination=${last[1]},${last[2]}`;
-	}
-
-	const at = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-	if (at) {
-		return `https://www.google.com/maps/dir/?api=1&destination=${at[1]},${at[2]}`;
-	}
-
-	return url;
+	const coords = mapsCoordinates(url);
+	return coords
+		? `https://www.google.com/maps/dir/?api=1&destination=${coords.lat},${coords.lng}`
+		: url;
 }

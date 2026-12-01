@@ -186,6 +186,24 @@ export const meta: Route.MetaFunction = ({ data }) => {
           : {}),
       },
     },
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: SITE_NAME,
+        url: origin ?? undefined,
+        logo: origin ? `${origin}/pwa-512x512.png` : undefined,
+        description,
+        areaServed: "Orós - CE",
+        email: "joaotemoficial@gmail.com",
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: `+${ACTIVATION_WHATSAPP}`,
+          contactType: "customer service",
+          availableLanguage: "pt-BR",
+        },
+      },
+    },
   ];
 };
 

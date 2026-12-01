@@ -24,7 +24,6 @@ export function loader({ request }: Route.LoaderArgs) {
 		"Disallow: /signup",
 		"Disallow: /logout",
 		"Disallow: /*/checkout",
-		"Disallow: /*/sou-dono",
 	];
 	const body = [
 		"User-agent: *",

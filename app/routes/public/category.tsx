@@ -2,15 +2,44 @@ import { Link, useLoaderData } from "react-router";
 import { BusinessCard } from "~/components/business/business-card";
 import { SiteHeader } from "~/components/nav/site-header";
 import { getSessionAndProfile } from "~/lib/auth.server";
+import {
+	SITE_AREA,
+	SITE_NAME,
+	breadcrumbLd,
+	buildMeta,
+	businessListLd,
+} from "~/lib/seo";
+import { canonicalFor, getSiteOrigin } from "~/lib/seo.server";
 import { getPublicUrl } from "~/lib/storage.server";
 import * as businessesRepo from "~/repositories/businesses";
 import * as categoriesRepo from "~/repositories/categories";
 import { isError } from "~/types";
 import type { Route } from "./+types/category";
 
+function categoryIntro(name: string, count: number) {
+	if (count === 0)
+		return `Ainda não há negócios na categoria ${name} em ${SITE_AREA} no ${SITE_NAME}.`;
+	return `${count} ${count === 1 ? "negócio" : "negócios"} na categoria ${name} em ${SITE_AREA}. Veja os contatos e fale direto pelo WhatsApp.`;
+}
+
 export const meta: Route.MetaFunction = ({ data }) => {
-	if (!data?.category) return [{ title: "Categoria — João Tem" }];
-	return [{ title: `${data.category.name} — João Tem` }];
+	if (!data?.category)
+		return [{ title: `Categoria — ${SITE_NAME}` }];
+	const { category, businesses, canonical, origin } = data;
+	return [
+		...buildMeta({
+			title: `${category.name} em ${SITE_AREA} | ${SITE_NAME}`,
+			description: categoryIntro(category.name, businesses.length),
+			canonical,
+			robots: businesses.length === 0 ? "noindex, follow" : undefined,
+		}),
+		businessListLd(origin, businesses),
+		breadcrumbLd([
+			{ name: SITE_NAME, url: `${origin}/` },
+			{ name: "Negócios", url: `${origin}/negocios` },
+			{ name: category.name, url: canonical },
+		]),
+	];
 };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -32,6 +61,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	if (isError(businesses)) throw new Response(businesses.error, { status: 500 });
 
 	return {
+		canonical: canonicalFor(request),
+		origin: getSiteOrigin(request),
 		user: ctx.user
 			? { id: ctx.user.id, email: ctx.user.email ?? null }
 			: null,
@@ -55,6 +86,9 @@ export default function CategoryPage() {
 					Categoria
 				</p>
 				<h1 className="text-2xl font-semibold tracking-tight">{category.name}</h1>
+				<p className="mt-1 text-sm text-muted-foreground">
+					{categoryIntro(category.name, businesses.length)}
+				</p>
 				<div className="pt-6">
 					{businesses.length === 0 ? (
 						<div className="rounded-2xl border border-dashed border-border/70 px-6 py-12 text-center">

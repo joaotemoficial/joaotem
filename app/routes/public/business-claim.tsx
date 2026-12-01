@@ -20,6 +20,7 @@ export const meta: Route.MetaFunction = ({ data }) =>
       : `Reivindicar negócio — ${SITE_NAME}`,
     description:
       "Reivindique a propriedade deste cadastro para gerenciá-lo na sua conta.",
+    robots: "noindex, follow",
   });
 
 export async function loader({ params, request }: Route.LoaderArgs) {

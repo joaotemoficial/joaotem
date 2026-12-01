@@ -34,6 +34,8 @@ import { SiteFooter } from "~/components/nav/site-footer";
 import { SiteHeader } from "~/components/nav/site-header";
 import { PlanPricingCard } from "~/components/pricing/plan-pricing-card";
 import { getSessionAndProfile } from "~/lib/auth.server";
+import { SITE_AREA, SITE_NAME, buildMeta } from "~/lib/seo";
+import { canonicalFor } from "~/lib/seo.server";
 import * as featureFlagsRepo from "~/repositories/feature-flags";
 import type { FeatureFlagRow } from "~/repositories/feature-flags";
 import { isError } from "~/types";
@@ -598,12 +600,23 @@ function DemoInstagram() {
   );
 }
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Planos — João Tem" },
-  {
-    name: "description",
-    content:
+export const meta: Route.MetaFunction = ({ data }) => [
+  ...buildMeta({
+    title: `Planos para anunciar seu negócio em ${SITE_AREA} | ${SITE_NAME}`,
+    description:
       "Escolha o plano ideal para o seu negócio em Orós aparecer na busca do WhatsApp, ter vitrine online e vender mais no João Tem.",
+    canonical: data?.canonical,
+  }),
+  {
+    "script:ld+json": {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
   },
 ];
 
@@ -624,6 +637,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   return {
+    canonical: canonicalFor(request),
     user: ctx.user ? { id: ctx.user.id, email: ctx.user.email ?? null } : null,
     profile: ctx.profile,
     flags: flags.success,
