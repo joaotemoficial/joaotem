@@ -1,5 +1,6 @@
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -11,6 +12,7 @@ import { usePostHog } from "@posthog/react";
 import { InstallPrompt } from "~/components/pwa/InstallPrompt";
 import { posthogMiddleware } from "~/lib/posthog-middleware";
 import { RegisterPWA } from "~/components/pwa/RegisterPWA";
+import { SITE_NAME } from "~/lib/seo";
 import { Toaster } from "~/components/ui/sonner";
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -65,18 +67,18 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  let message = "Algo deu errado";
+  let details = "Ocorreu um erro inesperado. Tente novamente em instantes.";
   let stack: string | undefined;
 
   const posthog = usePostHog();
   posthog?.captureException(error);
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? "Página não encontrada" : "Erro";
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? "Este endereço não existe ou o negócio não está mais disponível no João Tem."
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
@@ -85,8 +87,20 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
+      <title>{`${message} | ${SITE_NAME}`}</title>
+      <h1 className="text-2xl font-semibold tracking-tight">{message}</h1>
+      <p className="mt-2 text-muted-foreground">{details}</p>
+      <nav className="mt-6 flex flex-wrap gap-4 text-sm font-medium">
+        <Link to="/negocios" className="text-primary underline-offset-4 hover:underline">
+          Ver todos os negócios
+        </Link>
+        <Link to="/#categorias" className="text-primary underline-offset-4 hover:underline">
+          Ver categorias
+        </Link>
+        <Link to="/" className="text-primary underline-offset-4 hover:underline">
+          Página inicial
+        </Link>
+      </nav>
       {stack && (
         <pre className="w-full p-4 overflow-x-auto">
           <code>{stack}</code>

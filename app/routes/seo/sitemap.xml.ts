@@ -34,6 +34,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		{ loc: `${origin}/negocios`, changefreq: "daily", priority: "0.9" },
 		{ loc: `${origin}/promocoes`, changefreq: "daily", priority: "0.8" },
 		{ loc: `${origin}/planos`, changefreq: "monthly", priority: "0.5" },
+		{ loc: `${origin}/sobre`, changefreq: "monthly", priority: "0.5" },
 		{ loc: `${origin}/termos`, changefreq: "yearly", priority: "0.3" },
 	];
 

@@ -23,6 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		`- [Negócios](${origin}/negocios): todos os negócios de Orós cadastrados no João Tem`,
 		`- [Promoções](${origin}/promocoes): promoções ativas hoje`,
 		`- [Planos](${origin}/planos): planos e preços para anunciar um negócio`,
+		`- [Sobre](${origin}/sobre): o que é o João Tem, como funciona e contato`,
 		`- [Termos de Uso](${origin}/termos): regras de uso e privacidade`,
 		"",
 		"## Categorias",
