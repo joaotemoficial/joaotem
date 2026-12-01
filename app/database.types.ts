@@ -405,6 +405,7 @@ export type Database = {
           deleted_at: string | null
           google_maps_url: string | null
           handle: string
+          has_showcase_items: boolean | null
           id: string
           instagram: string | null
           logo_path: string | null
@@ -817,6 +818,36 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      list_promotions_today: {
+        Args: {
+          p_business_id?: string
+          p_limit?: number
+          p_offset?: number
+          p_q?: string
+        }
+        Returns: {
+          business_id: string
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          ends_at: string | null
+          id: string
+          is_active: boolean
+          recurrence_days: number
+          schedule_note: string | null
+          sort_order: number
+          starts_at: string | null
+          title: string
+          updated_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "business_promotions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      local_today: { Args: never; Returns: string }
       random_featured_businesses: {
         Args: {
           p_category_id?: string

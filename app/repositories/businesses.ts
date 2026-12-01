@@ -66,6 +66,22 @@ function publicListingQuery(supabase: Supabase) {
 		.is("deleted_at", null);
 }
 
+const FEATURED_FIELDS = `${PUBLIC_BUSINESS_FIELDS}, has_showcase_items` as const;
+
+export async function listFeaturedOuro({
+	supabase,
+	limit,
+}: {
+	supabase: Supabase;
+	limit: number;
+}) {
+	const { data, error: rpcError } = await supabase
+		.rpc("random_featured_businesses", { p_limit: limit })
+		.select(FEATURED_FIELDS);
+	if (rpcError) return error(rpcError.message);
+	return success(data ?? []);
+}
+
 export async function listPublic({
 	supabase,
 	cityId,
@@ -74,7 +90,6 @@ export async function listPublic({
 	q,
 	limit = 24,
 	offset = 0,
-	random = false,
 	planFilter = "any",
 }: {
 	supabase: Supabase;
@@ -84,32 +99,9 @@ export async function listPublic({
 	q?: string;
 	limit?: number;
 	offset?: number;
-	random?: boolean;
 	planFilter?: "ouro" | "basico" | "any";
 }) {
-	const baseQuery = publicListingQuery(supabase);
-
-	// Ouro + random: delegate to the SQL RPC so ordering uses server-side
-	// random(). It already filters by effective_plan_tier = 'ouro' (active
-	// subscription required). We chain `.select(...)` so PostgREST embeds the
-	// same joined columns as the typed builder.
-	if (random && planFilter === "ouro") {
-		// biome-ignore lint/suspicious/noExplicitAny: rpc embeds aren't expressible in Database types
-		const { data, error: rpcError } = (await (supabase.rpc as any)(
-			"random_featured_businesses",
-			{
-				p_limit: limit,
-				p_city_id: cityId ?? null,
-				p_category_id: categoryId ?? null,
-				p_neighborhood_id: neighborhoodId ?? null,
-				p_q: q && q.trim().length > 0 ? q.trim() : null,
-			},
-		).select(PUBLIC_BUSINESS_FIELDS)) as Awaited<typeof baseQuery>;
-		if (rpcError) return error(rpcError.message);
-		return success(data ?? []);
-	}
-
-	let query = baseQuery;
+	let query = publicListingQuery(supabase);
 	query = applyActiveSubscriptionFilter(query);
 
 	if (planFilter === "ouro") query = query.eq("plan_tier", "ouro");

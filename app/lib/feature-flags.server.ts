@@ -24,13 +24,15 @@ export async function resolveFlagsForBusiness({
 	businessId: string | null;
 	planTier: PlanTier | null;
 }): Promise<ResolvedFlags> {
-	const flagsResult = await featureFlagsRepo.listAll({ supabase });
+	const [flagsResult, overridesResult] = await Promise.all([
+		featureFlagsRepo.listAll({ supabase }),
+		businessId
+			? featureFlagsRepo.listOverridesForBusiness({ supabase, businessId })
+			: null,
+	]);
 	if (isError(flagsResult)) return {};
 	const flags = flagsResult.success;
 
-	const overridesResult = businessId
-		? await featureFlagsRepo.listOverridesForBusiness({ supabase, businessId })
-		: null;
 	const overrides = overridesResult && !isError(overridesResult)
 		? overridesResult.success
 		: [];

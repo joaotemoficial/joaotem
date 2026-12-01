@@ -141,13 +141,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response("Negócio não encontrado", { status: 404 });
 
   const business = businessResult.success;
-
-  const ownerResult = await businessesRepo.getOwnerIdByHandle({
-    supabase: ctx.supabase,
-    handle: params.handle,
-  });
-  const isSystemOwned =
-    !isError(ownerResult) && ownerResult.success?.user_id === SYSTEM_USER_ID;
+  const isSystemOwned = business.user_id === SYSTEM_USER_ID;
 
   const effTier = effectivePlanTier(business);
   // Only Ouro businesses have a public profile page. Básico (or expired/no
@@ -156,37 +150,37 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response("Negócio não encontrado", { status: 404 });
   }
 
-  const flags = await resolveFlagsForBusiness({
-    supabase: ctx.supabase,
-    businessId: business.id,
-    planTier: effTier,
-  });
+  const [flags, productsResult, promotionsResult, similarResult] =
+    await Promise.all([
+      resolveFlagsForBusiness({
+        supabase: ctx.supabase,
+        businessId: business.id,
+        planTier: effTier,
+      }),
+      productsRepo.listPublicByBusiness({
+        supabase: ctx.supabase,
+        businessId: business.id,
+      }),
+      promotionsRepo.listPublicActiveToday({
+        supabase: ctx.supabase,
+        businessId: business.id,
+      }),
+      businessesRepo.listPublicGoldFirstThenBasico({
+        supabase: ctx.supabase,
+        categoryId: business.category?.id,
+        cityId: business.city?.id,
+        limit: 9,
+      }),
+    ]);
   const showProducts = hasFeature(flags, "vitrine_produtos");
   const showPromotions = hasFeature(flags, "promocoes_semana");
   const showSeloOuro = hasFeature(flags, "selo_ouro");
-
-  const [productsResult, promotionsResult, similarResult] = await Promise.all([
-    showProducts
-      ? productsRepo.listPublicByBusiness({
-        supabase: ctx.supabase,
-        businessId: business.id,
-      })
-      : Promise.resolve({ success: [] as never[] }),
-    showPromotions
-      ? promotionsRepo.listPublicActiveToday({
-        supabase: ctx.supabase,
-        businessId: business.id,
-      })
-      : Promise.resolve({ success: [] as never[] }),
-    businessesRepo.listPublicGoldFirstThenBasico({
-      supabase: ctx.supabase,
-      categoryId: business.category?.id,
-      cityId: business.city?.id,
-      limit: 9,
-    }),
-  ]);
-  const products = isError(productsResult) ? [] : productsResult.success;
-  const promotions = isError(promotionsResult) ? [] : promotionsResult.success;
+  const products =
+    showProducts && !isError(productsResult) ? productsResult.success : [];
+  const promotions =
+    showPromotions && !isError(promotionsResult)
+      ? promotionsResult.success
+      : [];
   const similar = (isError(similarResult) ? [] : similarResult.success)
     .filter((b) => b.id !== business.id)
     .slice(0, 8)
