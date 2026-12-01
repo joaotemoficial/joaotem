@@ -53,7 +53,7 @@ export function SiteFooter({ className }: { className?: string }) {
         </nav>
 
         <p className="text-xs text-gray-500">
-          © {new Date().getFullYear()} Joao Tem. Todos os direitos reservados.
+          © {new Date().getFullYear()} João Tem. Todos os direitos reservados.
         </p>
       </div>
     </footer>

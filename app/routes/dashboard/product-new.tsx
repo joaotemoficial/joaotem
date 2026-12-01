@@ -36,7 +36,7 @@ import { isError } from "~/types";
 import type { Route } from "./+types/product-new";
 
 export const meta: Route.MetaFunction = () => [
-	{ title: "Novo produto — JoaoTem" },
+	{ title: "Novo produto — João Tem" },
 ];
 
 export async function loader({ params, request }: Route.LoaderArgs) {

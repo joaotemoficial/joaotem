@@ -9,12 +9,12 @@ import { isError } from "~/types";
 import type { Route } from "./+types/neighborhood";
 
 export const meta: Route.MetaFunction = ({ data }) => {
-	if (!data?.neighborhood) return [{ title: "Bairro — JoaoTem" }];
+	if (!data?.neighborhood) return [{ title: "Bairro — João Tem" }];
 	const n = data.neighborhood;
 	const city = Array.isArray(n.cities) ? n.cities[0] : n.cities;
 	return [
 		{
-			title: `${n.name} — ${city?.name ?? ""} — JoaoTem`,
+			title: `${n.name} — ${city?.name ?? ""} — João Tem`,
 		},
 	];
 };

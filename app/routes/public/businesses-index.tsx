@@ -17,7 +17,7 @@ import type { Route } from "./+types/businesses-index";
 const PAGE_SIZE = 20;
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Empresas — JoaoTem" },
+  { title: "Empresas — João Tem" },
   {
     name: "description",
     content: "Veja todas as empresas cadastradas no João Tem.",

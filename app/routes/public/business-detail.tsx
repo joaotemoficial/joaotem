@@ -1465,7 +1465,7 @@ function BusinessResponsibilityFooter({
           ) : null}
         </div>
         <p className="mx-auto mt-5 max-w-xl text-[11px] leading-relaxed text-muted-foreground">
-          O JoaoTem é uma plataforma de divulgação e conexão digital entre
+          O João Tem é uma plataforma de divulgação e conexão digital entre
           consumidores e lojistas parceiros. A venda, o pagamento, a entrega e a
           responsabilidade pelos produtos são exclusivamente do lojista
           identificado acima.

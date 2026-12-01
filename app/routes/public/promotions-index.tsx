@@ -17,7 +17,7 @@ import type { Route } from "./+types/promotions-index";
 const PAGE_SIZE = 20;
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Promoções — JoaoTem" },
+  { title: "Promoções — João Tem" },
   {
     name: "description",
     content: "Veja todas as promoções ativas hoje no João Tem.",

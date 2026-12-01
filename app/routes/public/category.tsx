@@ -9,8 +9,8 @@ import { isError } from "~/types";
 import type { Route } from "./+types/category";
 
 export const meta: Route.MetaFunction = ({ data }) => {
-	if (!data?.category) return [{ title: "Categoria — JoaoTem" }];
-	return [{ title: `${data.category.name} — JoaoTem` }];
+	if (!data?.category) return [{ title: "Categoria — João Tem" }];
+	return [{ title: `${data.category.name} — João Tem` }];
 };
 
 export async function loader({ params, request }: Route.LoaderArgs) {

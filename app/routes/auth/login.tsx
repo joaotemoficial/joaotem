@@ -11,7 +11,7 @@ import { signInWithPassword } from "~/repositories/auth";
 import { isError } from "~/types";
 import type { Route } from "./+types/login";
 
-export const meta: Route.MetaFunction = () => [{ title: "Entrar — JoaoTem" }];
+export const meta: Route.MetaFunction = () => [{ title: "Entrar — João Tem" }];
 
 export async function action({ request, context }: Route.ActionArgs) {
 	const formData = await request.formData();
