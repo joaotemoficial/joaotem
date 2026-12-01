@@ -32,33 +32,9 @@ export async function listByBusiness({
 	return success(data ?? []);
 }
 
-// "Active today" predicate. Applied in JS because RLS layers OR-merge — when an
-// owner or admin is signed in, their broader read policies bypass the day-bit
-// filter on "public read". Filtering in the application layer makes this
-// watertight regardless of who is viewing.
-function isActiveToday<
-	T extends {
-		is_active: boolean;
-		deleted_at: string | null;
-		recurrence_days: number;
-		starts_at: string | null;
-		ends_at: string | null;
-	},
->(p: T): boolean {
-	if (!p.is_active || p.deleted_at) return false;
-	const now = new Date();
-	const todayDow = now.getUTCDay(); // 0=Sun..6=Sat (matches Postgres extract(dow))
-	const todayIso = now.toISOString().slice(0, 10);
-	if (p.starts_at && p.starts_at > todayIso) return false;
-	if (p.ends_at && p.ends_at < todayIso) return false;
-	if ((p.recurrence_days & (1 << todayDow)) === 0) return false;
-	return true;
-}
-
-const PROMOTION_FIELDS_WITH_GATING = `
-  id, business_id, title, description, schedule_note,
-  recurrence_days, starts_at, ends_at, sort_order, is_active,
-  deleted_at, created_at, updated_at,
+const PUBLIC_FEED_FIELDS = `
+  id, title, description, schedule_note, sort_order, created_at,
+  business:businesses(id, handle, name, whatsapp, logo_path, city:cities(name, state), neighborhood:neighborhoods(name)),
   images:business_promotion_images(id, storage_path, alt_text, sort_order)
 `;
 
@@ -70,91 +46,48 @@ export async function listPublicActiveToday({
 	businessId: string;
 }) {
 	const { data, error: queryError } = await supabase
-		.from("business_promotions")
-		.select(PROMOTION_FIELDS_WITH_GATING)
-		.eq("business_id", businessId)
-		.eq("is_active", true)
-		.is("deleted_at", null)
+		.rpc("list_promotions_today", { p_business_id: businessId })
+		.select(PROMOTION_FIELDS)
 		.order("sort_order", { ascending: true })
 		.order("created_at", { ascending: false });
 	if (queryError) return error(queryError.message);
-	return success((data ?? []).filter(isActiveToday));
+	return success(data ?? []);
 }
 
-// Today's active promotions across all approved Ouro businesses (homepage feed).
-// Promoções da semana is an Ouro-only feature, so the inner join filters on
-// plan_tier = 'ouro' AND an active (non-expired) subscription. Explicit
-// filters at the query and application layer — RLS alone is not sufficient
-// here because owner/admin policies bypass the day-of-week filter.
 export async function listPublicTodayFeed({
 	supabase,
-	limit = 24,
+	q,
+	limit,
+	offset = 0,
 }: {
 	supabase: Supabase;
-	limit?: number;
+	q?: string;
+	limit: number;
+	offset?: number;
 }) {
 	const { data, error: queryError } = await supabase
-		.from("business_promotions")
-		.select(
-			`
-				id, title, description, schedule_note,
-				recurrence_days, starts_at, ends_at, is_active, deleted_at,
-				business:businesses!inner(id, handle, name, whatsapp, logo_path, status, deleted_at, plan_tier, plan_expires_at, city_id, neighborhood_id, city:cities(name, state), neighborhood:neighborhoods(name)),
-				images:business_promotion_images(id, storage_path, alt_text, sort_order)
-			`,
-		)
-		.eq("is_active", true)
-		.is("deleted_at", null)
-		.eq("business.status", "approved")
-		.is("business.deleted_at", null)
-		.eq("business.plan_tier", "ouro")
-		.or("plan_expires_at.is.null,plan_expires_at.gt.now()", {
-			foreignTable: "business",
-		})
+		.rpc("list_promotions_today", { p_q: q, p_limit: limit, p_offset: offset })
+		.select(PUBLIC_FEED_FIELDS)
 		.order("sort_order", { ascending: true })
-		.order("created_at", { ascending: false })
-		.limit(limit * 4); // over-fetch to keep `limit` rows after JS filter
+		.order("created_at", { ascending: false });
 	if (queryError) return error(queryError.message);
-	return success((data ?? []).filter(isActiveToday).slice(0, limit));
+	return success(data ?? []);
 }
 
-// Full active-today feed (no cap slice) for the all-promotions page. Same
-// gating as listPublicTodayFeed; optional cityId filters at the DB level. The
-// route loader handles text search + pagination over the returned array.
-export async function listAllPublicTodayFeed({
+export async function countPublicTodayFeed({
 	supabase,
-	cityId,
+	q,
 }: {
 	supabase: Supabase;
-	cityId?: string;
+	q?: string;
 }) {
-	let query = supabase
-		.from("business_promotions")
-		.select(
-			`
-				id, title, description, schedule_note,
-				recurrence_days, starts_at, ends_at, is_active, deleted_at,
-				business:businesses!inner(id, handle, name, whatsapp, logo_path, status, deleted_at, plan_tier, plan_expires_at, city_id, neighborhood_id, city:cities(name, state), neighborhood:neighborhoods(name)),
-				images:business_promotion_images(id, storage_path, alt_text, sort_order)
-			`,
-		)
-		.eq("is_active", true)
-		.is("deleted_at", null)
-		.eq("business.status", "approved")
-		.is("business.deleted_at", null)
-		.eq("business.plan_tier", "ouro")
-		.or("plan_expires_at.is.null,plan_expires_at.gt.now()", {
-			foreignTable: "business",
-		});
-
-	if (cityId) query = query.eq("business.city_id", cityId);
-
-	const { data, error: queryError } = await query
-		.order("sort_order", { ascending: true })
-		.order("created_at", { ascending: false })
-		.limit(500);
+	const { count, error: queryError } = await supabase.rpc(
+		"list_promotions_today",
+		{ p_q: q },
+		{ head: true, get: true, count: "exact" },
+	);
 	if (queryError) return error(queryError.message);
-	return success((data ?? []).filter(isActiveToday));
+	return success(count ?? 0);
 }
 
 // Number of non-deleted promotions on a business — for owner-side quota.

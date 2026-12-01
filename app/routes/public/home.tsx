@@ -12,7 +12,6 @@ import { PROMOTION_IMAGE_BUCKET, getPublicUrl } from "~/lib/storage.server";
 import * as businessesRepo from "~/repositories/businesses";
 import * as categoriesRepo from "~/repositories/categories";
 import * as citiesRepo from "~/repositories/cities";
-import * as productsRepo from "~/repositories/products";
 import * as promotionsRepo from "~/repositories/promotions";
 import { isError } from "~/types";
 import type { Route } from "./+types/home";
@@ -195,12 +194,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Landing page: 6 random Ouro businesses + today's promotions feed.
   // Search/filtering lives on /negocios and /promocoes.
   const [businesses, categories, cities, promotions] = await Promise.all([
-    businessesRepo.listPublic({
-      supabase: ctx.supabase,
-      limit: 6,
-      random: true,
-      planFilter: "ouro",
-    }),
+    businessesRepo.listFeaturedOuro({ supabase: ctx.supabase, limit: 6 }),
     categoriesRepo.listActive({ supabase: ctx.supabase }),
     citiesRepo.listActive({ supabase: ctx.supabase }),
     promotionsRepo.listPublicTodayFeed({
@@ -222,14 +216,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const promotionsList = isError(promotions) ? [] : promotions.success;
 
-  const showcaseResult = await productsRepo.listBusinessIdsWithActiveProducts({
-    supabase: ctx.supabase,
-    businessIds: businesses.success.map((b) => b.id),
-  });
-  const businessesWithShowcase = isError(showcaseResult)
-    ? new Set<string>()
-    : showcaseResult.success;
-
   return {
     canonical: canonicalFor(request, "/"),
     origin: getSiteOrigin(request),
@@ -239,7 +225,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       ...b,
       logo_url: getPublicUrl(ctx.supabase, "business-logos", b.logo_path),
       cover_url: getPublicUrl(ctx.supabase, "business-covers", b.cover_path),
-      has_showcase_items: businessesWithShowcase.has(b.id),
+      has_showcase_items: b.has_showcase_items === true,
     })),
     promotions: promotionsList.map((p) => {
       const cover = (p.images ?? [])

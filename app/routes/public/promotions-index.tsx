@@ -31,12 +31,24 @@ export async function loader({ request }: Route.LoaderArgs) {
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
   const offset = (page - 1) * PAGE_SIZE;
 
-  const promotions = await promotionsRepo.listAllPublicTodayFeed({
-    supabase: ctx.supabase,
-  });
+  const needle = q?.trim() || undefined;
+
+  const [promotions, count] = await Promise.all([
+    promotionsRepo.listPublicTodayFeed({
+      supabase: ctx.supabase,
+      q: needle,
+      limit: PAGE_SIZE,
+      offset,
+    }),
+    promotionsRepo.countPublicTodayFeed({ supabase: ctx.supabase, q: needle }),
+  ]);
   if (isError(promotions)) {
     console.error("[promotions-index.loader] promotions:", promotions.error);
     throw new Response(promotions.error, { status: 500 });
+  }
+  if (isError(count)) {
+    console.error("[promotions-index.loader] count:", count.error);
+    throw new Response(count.error, { status: 500 });
   }
 
   const mapped: PromotionCardData[] = promotions.success.map((p) => {
@@ -79,23 +91,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     };
   });
 
-  const needle = q?.trim().toLowerCase();
-  const filtered = needle
-    ? mapped.filter(
-        (p) =>
-          p.title.toLowerCase().includes(needle) ||
-          (p.business?.name?.toLowerCase().includes(needle) ?? false),
-      )
-    : mapped;
-
-  const total = filtered.length;
+  const total = count.success;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const pageItems = filtered.slice(offset, offset + PAGE_SIZE);
 
   return {
     user: ctx.user ? { id: ctx.user.id, email: ctx.user.email ?? null } : null,
     profile: ctx.profile,
-    promotions: pageItems,
+    promotions: mapped,
     filters: { q: q ?? "" },
     page,
     total,
