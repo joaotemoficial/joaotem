@@ -20,5 +20,7 @@ export function buildDirectionsUrl(raw: string | null | undefined): string | nul
 	const coords = mapsCoordinates(url);
 	return coords
 		? `https://www.google.com/maps/dir/?api=1&destination=${coords.lat},${coords.lng}`
-		: url;
+		: /^https?:\/\//i.test(url)
+			? url
+			: null;
 }

@@ -437,7 +437,7 @@ export default function AdminBusinessDetail() {
 					<Item label="Google Maps">
 						{business.google_maps_url ? (
 							<a
-								href={buildDirectionsUrl(business.google_maps_url) ?? business.google_maps_url}
+								href={buildDirectionsUrl(business.google_maps_url) ?? undefined}
 								target="_blank"
 								rel="noreferrer"
 								className="inline-flex items-center gap-1.5 rounded-full border border-[#4285F4] bg-white px-3 py-1.5 text-xs font-medium text-[#4285F4] shadow-sm transition-colors hover:bg-[#4285F4]/5"
@@ -572,10 +572,7 @@ export default function AdminBusinessDetail() {
 						/>
 						{business.google_maps_url ? (
 							<a
-								href={
-									buildDirectionsUrl(business.google_maps_url) ??
-									business.google_maps_url
-								}
+								href={buildDirectionsUrl(business.google_maps_url) ?? undefined}
 								target="_blank"
 								rel="noreferrer"
 								className="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
