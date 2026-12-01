@@ -19,7 +19,7 @@ export type ImageKind = keyof typeof MAX_EDGE_PX;
 
 export function toWebp(input: ArrayBuffer | Buffer, kind: ImageKind) {
 	const edge = MAX_EDGE_PX[kind];
-	return sharp(input, { animated: true })
+	return sharp(input, { animated: true, limitInputPixels: 100_000_000 })
 		.rotate()
 		.resize(edge, edge, { fit: "inside", withoutEnlargement: true })
 		.webp({ quality: 78 })
